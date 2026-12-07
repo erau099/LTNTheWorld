@@ -2,43 +2,47 @@
 https://ltn-the-world.vercel.app/
 
 ## 📌 Project Overview
-Lighten The World is a completely web based food donation and receiving app, seeking to service Sacramento in providing a platform that easily allows individuals to submit their food donations into a listable, filterable catalog that allows users in need to claim and pickup those donations. 
+Love Thy Neighbor is a full-stack, web-based food donation and receiving application serving the Sacramento region. It provides a platform that easily allows individuals and local donors to submit food donations into a listable, filterable catalog, enabling community members in need to claim, coordinate, and pick up those donations.
 
 ## 🛠️ Tech Stack
 ### Frontend
 * Programming Language: JavaScript, HTML, CSS
-* Framework: REACT
+* Framework: React (Vite)
 ### Backend
 * Programming Language: Java 17, PostgreSQL
-* Framework: Spring Boot 4
+* Framework: Spring Boot 4 (Spring Security, Spring Data JPA)
+## Deployment & Services
+* Hosting & Database: Heroku, Vercel
+* Notifications & Geocoding: Firebase Cloud Messaging (FCM), Nominatim Geocoding
 
 
 ## 🌟 Core Features
 
-### User Authentication
-* User signup and login
-* Secure authentication
-* Role selection (Donor or Recipient)
-* User profile management
+### User Authentication & Security
+* User signup, email verification, and login
+* Secure JWT authentication stored in `HttpOnly`, `Secure` cookies
+* BCrypt password hashing and AES-256-GCM database encryption for sensitive PII
+* Role-based access control (**Donor**, **Recipient**, and **Admin**)
+* User profile and saved address management
 
 ### Food Sharing
-* Upload food listings
-* Add food descriptions
-* Upload food images
-* Set pickup time and date
-* Add pickup instructions
+* Multi-step food listing uploads (details, photos, pickup location)
+* Add food descriptions, allergen/dietary tags, and images
+* Set pickup time windows, expiration dates, and custom pickup instructions
+* Automated listing expiration and cooldown enforcement
 
 ### Location Services
-* Pickup location selection
-* Maps integration
-* Nearby food discovery
+* Pickup address selection and geocoding
+* Address Masking: Exact pickup locations remain hidden until a request is approved
+* Distance calculation and nearby food discovery
 
 ### Dashboard Features
-* Browse available food listings
-* Filter by category, location, time
-* View listings history
-* Add or remove unclaimed listings (listings with incorrect details are removed and reposted to avoid miscommunication)
-* Submit moderation reports & leave reviews
+* Browse and filter available food listings by category, distance, and pickup time
+* Claim workflow with donor approval/decline coordination and pickup reminders
+* In-app notification bells, email alerts, and push notifications
+* View past listings and order history
+* Add or remove unclaimed listings (to avoid miscommunication or moderation purposes)
+* Submit moderation reports, leave post-pickup reviews, and access admin moderation dashboards
 
 ## 📝 Jira
 
