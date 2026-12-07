@@ -11,7 +11,7 @@ Love Thy Neighbor is a full-stack, web-based food donation and receiving applica
 ### Backend
 * Programming Language: Java 17, PostgreSQL
 * Framework: Spring Boot 4 (Spring Security, Spring Data JPA)
-## Deployment & Services
+### Deployment & Services
 * Hosting & Database: Heroku, Vercel
 * Notifications & Geocoding: Firebase Cloud Messaging (FCM), Nominatim Geocoding
 
