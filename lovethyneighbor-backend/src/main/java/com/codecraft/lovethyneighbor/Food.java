@@ -46,6 +46,12 @@ public class Food {
     @Transient
     private String approximateLocation;
 
+    @Transient
+    private String donorName;
+
+    @Transient
+    private Double donorRating;
+
     @Column(name = "\"foodItem\"")
     private String foodItem;
 
@@ -399,5 +405,21 @@ public class Food {
 
     public void setApproximateLocation(String approximateLocation) {
         this.approximateLocation = approximateLocation;
+    }
+
+    public String getDonorName() {
+        return donorName;
+    }
+
+    public void setDonorName(String donorName) {
+        this.donorName = donorName;
+    }
+
+    public Double getDonorRating() {
+        return donorRating;
+    }
+
+    public void setDonorRating(Double donorRating) {
+        this.donorRating = donorRating;
     }
 }

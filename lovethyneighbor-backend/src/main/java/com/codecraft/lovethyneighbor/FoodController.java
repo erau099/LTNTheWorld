@@ -12,8 +12,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -143,7 +147,55 @@ public class FoodController {
             f.setAddress(approx);
         }
 
+        populateDonorMetadata(foods);
+
         return ResponseEntity.ok(foods);
+    }
+
+    private void populateDonorMetadata(List<Food> foods) {
+        if (foods == null || foods.isEmpty()) {
+            return;
+        }
+        Set<UUID> donorIds = new LinkedHashSet<>();
+        for (Food f : foods) {
+            if (f.getUserId() != null) {
+                donorIds.add(f.getUserId());
+            }
+        }
+        if (donorIds.isEmpty()) {
+            return;
+        }
+
+        Map<UUID, String> donorNames = new HashMap<>();
+        if (entityManager != null) {
+            for (UUID donorId : donorIds) {
+                User donor = entityManager.find(User.class, donorId);
+                if (donor != null && donor.getName() != null && !donor.getName().isBlank()) {
+                    donorNames.put(donorId, donor.getName().trim());
+                }
+            }
+        }
+
+        Map<UUID, Double> donorRatings = new HashMap<>();
+        if (reviewRepository != null) {
+            List<Object[]> ratingRows = reviewRepository.findAverageRatingsByDonorIds(donorIds);
+            if (ratingRows != null) {
+                for (Object[] row : ratingRows) {
+                    if (row != null && row.length >= 2 && row[0] instanceof UUID id && row[1] instanceof Number avg) {
+                        double rounded = Math.round(avg.doubleValue() * 10.0) / 10.0;
+                        donorRatings.put(id, rounded);
+                    }
+                }
+            }
+        }
+
+        for (Food f : foods) {
+            UUID donorId = f.getUserId();
+            if (donorId != null) {
+                f.setDonorName(donorNames.get(donorId));
+                f.setDonorRating(donorRatings.get(donorId));
+            }
+        }
     }
 
     private static String extractApproximateLocation(String fullAddress) {
@@ -248,6 +300,7 @@ public class FoodController {
                     if (!isOwner && !isApprovedClaimant) {
                         food.setAddress(approx);
                     }
+                    populateDonorMetadata(List.of(food));
                     return ResponseEntity.ok(food);
                 })
                 .orElseGet(() ->

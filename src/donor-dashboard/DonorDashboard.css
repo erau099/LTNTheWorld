@@ -86,15 +86,36 @@
 /* ================= MAIN ================= */
 
 .donor-main {
-  padding: 18px 0 40px 110px;
+  padding: 18px 40px 40px 110px;
+}
+
+@media (max-width: 768px) {
+  .donor-main {
+    padding: 18px 20px 32px;
+  }
 }
 
 /* ================= FILTER ================= */
 
 .filter-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+.donor-search-row {
+  margin: 0 0 18px;
+}
+
+.donor-listing-search {
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border: 1px solid #cfd8d1;
+  border-radius: 8px;
+  font-size: 14px;
 }
 
 .filter-button {
@@ -123,8 +144,9 @@
 
 .donor-content-row {
   display: flex;
-  align-items: center;
-  gap: 38px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 18px 42px;
 }
 
 /* ================= CARD ================= */
@@ -137,6 +159,12 @@
   overflow: hidden;
 
   background-color: white;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.donor-food-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 .donor-food-image {
@@ -165,8 +193,14 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
+  gap: 10px;
 
-  padding: 6px 9px 8px;
+  padding: 8px 10px 10px;
+}
+
+.donor-food-details {
+  min-width: 0;
+  flex: 1;
 }
 
 .food-title {
@@ -177,6 +211,20 @@
 .pickup-time {
   font-size: 13px;
   margin: 0;
+}
+
+.donor-recipient-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.donor-card-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .rating {
@@ -201,6 +249,8 @@
 .add-listing-button {
   width: 92px;
   height: 92px;
+  align-self: center;
+  flex-shrink: 0;
 
   border-radius: 50%;
   border: none;

@@ -51,6 +51,8 @@ const mockFoodListings = [
     pickupEndTime: '2026-11-10T11:00:00',
     status: 'ACTIVE',
     tags: 'Bakery',
+    recipientName: 'Unclaimed',
+    reviewRating: null,
   },
   {
     id: 102,
@@ -60,6 +62,8 @@ const mockFoodListings = [
     pickupEndTime: '2026-11-10T14:00:00',
     status: 'CLAIMED',
     tags: 'Hot Food',
+    recipientName: 'Charlie Brown',
+    reviewRating: 5,
   },
 ];
 
@@ -150,5 +154,23 @@ describe('DonorDashboard Component', () => {
     await user.click(addBtn);
 
     expect(mockNavigate).toHaveBeenCalledWith('/UploadFoodDetails');
+  });
+
+  it('displays recipient name, review rating, and filters by search text', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <DonorDashboard />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Recipient: Charlie Brown/i)).toBeInTheDocument();
+      expect(screen.getByText('5/5')).toBeInTheDocument();
+    });
+
+    await user.type(screen.getByPlaceholderText(/Search listings or recipients/i), 'Charlie');
+    expect(screen.getByText('Vegetable Soup')).toBeInTheDocument();
+    expect(screen.queryByText('Box of Bagels')).not.toBeInTheDocument();
   });
 });
