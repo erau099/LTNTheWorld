@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import './App.css';
 
 // Set to true to show the Archive menu, or false to hide/disable it for production
-const SHOW_ARCHIVE = true;
+const SHOW_ARCHIVE = false;
 
 const steps = [
   {
@@ -46,19 +46,20 @@ const steps = [
 ];
 
 function Home() {
-  const [message, setMessage] = useState('');
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const [scrolled, setScrolled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/hello')
-      .then((res) => res.text())
-      .then(setMessage)
-      .catch(() => {});
-  }, []);
+  const userRole = String(user?.role || '').toLowerCase();
+  const dashboardPath =
+    userRole === 'admin'
+      ? '/admin-dashboard'
+      : userRole === 'recipient'
+      ? '/recipient-dashboard'
+      : '/donor-dashboard';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -126,7 +127,8 @@ function Home() {
           {/* Auth Display */}
           {user ? (
             <>
-              <span className="user_greeting" style={{ color: 'white', marginRight: '10px' }}>
+              <Link to={dashboardPath}><button className="headerbtn">Dashboard</button></Link>
+              <span className="user_greeting" style={{ color: '#1a3a1f', fontWeight: 600, marginRight: '10px' }}>
                 Hi, {user.name}
               </span>
               <button className="loginbtn" onClick={logout}>Logout</button>
@@ -150,14 +152,24 @@ function Home() {
               Help Your Community
             </h1>
             <div className='bannerbtn'>
-              <button className='btn1'>Find Food Near Me</button>
-              <button className='btn2'>Post Your Extra Food</button>
+              <button
+                type="button"
+                className='btn1'
+                onClick={() => navigate(user ? '/recipient-dashboard' : '/Login')}
+              >
+                Find Food Near Me
+              </button>
+              <button
+                type="button"
+                className='btn2'
+                onClick={() => navigate(user ? '/UploadFoodDetails' : '/Login')}
+              >
+                Post Your Extra Food
+              </button>
             </div>
           </div>
         </div>
       </section>
-
-      <p style={{ textAlign: 'center', color: 'green' }}>{message}</p>
 
       {/* How It Works */}
       <section className='hiw'>

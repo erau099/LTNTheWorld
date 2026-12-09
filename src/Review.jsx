@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import DashboardHeader from './components/DashboardHeader'
 
 function Review() {
   const [reviews, setReviews] = useState([])
@@ -22,42 +23,47 @@ function Review() {
   }, [])
 
   return (
-    <div>
-      <h1>My Reviews</h1>
+    <div className="cdashboard">
+      <DashboardHeader />
 
-      {loading && <p>Loading reviews...</p>}
+      <main style={{ maxWidth: '800px', margin: '0 auto', padding: '32px 24px 48px', boxSizing: 'border-box' }}>
+        <h1>My Reviews</h1>
 
-      {error && <p>{error}</p>}
+        {loading && <p>Loading reviews...</p>}
 
-      {!loading && !error && reviews.length === 0 && (
-        <p>You haven't submitted any reviews yet.</p>
-      )}
+        {error && <p>{error}</p>}
 
-      {reviews.map(review => (
-        <div
-          key={review.id}
-          style={{
-            border: '1px solid #ddd',
-            borderRadius: '8px',
-            padding: '16px',
-            marginBottom: '12px',
-          }}
-        >
-          <h3>{review.food?.foodItem ?? 'Food review'}</h3>
+        {!loading && !error && reviews.length === 0 && (
+          <p>You haven't submitted any reviews yet.</p>
+        )}
 
-          <p>
-            <strong>Rating:</strong> {review.rating}/5
-          </p>
+        {reviews.map(review => (
+          <div
+            key={review.id}
+            style={{
+              background: '#fff',
+              border: '1px solid #ddd',
+              borderRadius: '8px',
+              padding: '16px',
+              marginBottom: '12px',
+            }}
+          >
+            <h3>{review.food?.foodItem ?? 'Food review'}</h3>
 
-          <p>{review.comment || 'No comment provided.'}</p>
+            <p>
+              <strong>Rating:</strong> {review.rating}/5
+            </p>
 
-          <small>
-            {review.createdAt
-              ? new Date(review.createdAt).toLocaleDateString()
-              : ''}
-          </small>
-        </div>
-      ))}
+            <p>{review.comment || 'No comment provided.'}</p>
+
+            <small>
+              {review.createdAt
+                ? new Date(review.createdAt).toLocaleDateString()
+                : ''}
+            </small>
+          </div>
+        ))}
+      </main>
     </div>
   )
 }

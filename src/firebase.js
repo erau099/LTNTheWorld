@@ -11,14 +11,6 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Temporary configuration check (DT-310)
-console.log("Firebase configuration check:", {
-  projectId: firebaseConfig.projectId,
-  appIdPresent: Boolean(firebaseConfig.appId),
-  apiKeyPresent: Boolean(firebaseConfig.apiKey),
-  senderIdPresent: Boolean(firebaseConfig.messagingSenderId),
-});
-
 export const firebaseApp = initializeApp(firebaseConfig);
 
 export const messagingPromise = isSupported().then((supported) => {

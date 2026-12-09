@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { AuthProvider } from "../context/AuthContext";
+import Home from "../Home";
 import Signup from "../Signup";
 import VerifyEmail from "../VerifyEmail";
 import ForgotPassword from "../ForgotPassword";
@@ -367,6 +368,8 @@ describe("Deployment Readiness End-to-End UI & Failure-Mode Flows", () => {
               {
                 id: 101,
                 foodItem: "Peanut Noodles",
+                donorName: "Maya Lin",
+                donorRating: 4.8,
                 description: "Spicy noodles",
                 pickupTime: "2026-12-01T14:00:00",
                 tags: "Fresh / Hot",
@@ -377,6 +380,8 @@ describe("Deployment Readiness End-to-End UI & Failure-Mode Flows", () => {
               {
                 id: 102,
                 foodItem: "Garden Salad",
+                donorName: "Alex Rivera",
+                donorRating: null,
                 description: "Crisp greens",
                 pickupTime: "2026-12-01T15:00:00",
                 tags: "Fresh / Hot",
@@ -424,7 +429,11 @@ describe("Deployment Readiness End-to-End UI & Failure-Mode Flows", () => {
       await user.click(screen.getByRole("button", { name: /Retry/i }));
 
       expect(await screen.findByText(/Peanut Noodles/i)).toBeInTheDocument();
+      expect(screen.getByText(/Maya Lin:/i)).toBeInTheDocument();
+      expect(screen.getByText("4.8")).toBeInTheDocument();
       expect(screen.getByText(/Garden Salad/i)).toBeInTheDocument();
+      expect(screen.getByText(/Alex Rivera:/i)).toBeInTheDocument();
+      expect(screen.queryByText(/Donor name unavailable/i)).not.toBeInTheDocument();
 
       // Hide Peanut allergen
       await user.click(screen.getByRole("button", { name: "Peanuts" }));
@@ -517,8 +526,13 @@ describe("Deployment Readiness End-to-End UI & Failure-Mode Flows", () => {
       });
     });
 
-    it("Review page calls /api/reviews/my-reviews with top-level credentials: include and handles 500 error", async () => {
-      global.fetch.mockResolvedValueOnce({ ok: false, status: 500 });
+    it("Review page renders DashboardHeader, calls /api/reviews/my-reviews with credentials: include, and handles 500 error", async () => {
+      global.fetch.mockImplementation((url) => {
+        if (String(url).includes("/api/reviews/my-reviews")) {
+          return Promise.resolve({ ok: false, status: 500 });
+        }
+        return Promise.resolve({ ok: true, status: 200, json: async () => ({}) });
+      });
 
       render(
         <MemoryRouter>
@@ -526,6 +540,7 @@ describe("Deployment Readiness End-to-End UI & Failure-Mode Flows", () => {
         </MemoryRouter>
       );
 
+      expect(screen.getByRole("button", { name: /^Dashboard$/i })).toBeInTheDocument();
       expect(await screen.findByText(/Could not load your reviews/i)).toBeInTheDocument();
       expect(global.fetch).toHaveBeenCalledWith("/api/reviews/my-reviews", { credentials: "include" });
     });
@@ -675,6 +690,31 @@ describe("Deployment Readiness End-to-End UI & Failure-Mode Flows", () => {
       });
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("Home page cleanup & navigation", () => {
+    it("hides Archive dropdown, omits /api/hello dev message, and wires hero buttons", async () => {
+      const user = userEvent.setup();
+      global.fetch.mockResolvedValue({ ok: false, status: 401 });
+
+      render(
+        <AuthProvider>
+          <MemoryRouter initialEntries={["/"]}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/Login" element={<div>Login Page</div>} />
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
+      );
+
+      expect(screen.queryByText(/Archive/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Spring Boot is connected/i)).not.toBeInTheDocument();
+      expect(global.fetch).not.toHaveBeenCalledWith("/api/hello");
+
+      await user.click(screen.getByRole("button", { name: /Find Food Near Me/i }));
+      expect(await screen.findByText("Login Page")).toBeInTheDocument();
     });
   });
 });

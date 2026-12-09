@@ -206,6 +206,33 @@ class FoodControllerTest {
         verify(foodRepository).findByStatusIgnoreCase("ACTIVE");
     }
 
+    @Test
+    @DisplayName("GET /api/food - Populates donorName and rounded donorRating")
+    void shouldPopulateDonorNameAndRatingOnActiveFood() {
+        Food activeFood = new Food();
+        activeFood.setId(10L);
+        activeFood.setUserId(donorId);
+        activeFood.setStatus("ACTIVE");
+        activeFood.setAddress("123 Secret St, Sacramento, CA 95819");
+
+        User donor = new User();
+        donor.setFirstName("Maya");
+        donor.setLastName("Lin");
+
+        given(foodRepository.findByStatusIgnoreCase("ACTIVE")).willReturn(List.of(activeFood));
+        given(entityManager.find(User.class, donorId)).willReturn(donor);
+        given(reviewRepository.findAverageRatingsByDonorIds(any()))
+                .willReturn(List.<Object[]>of(new Object[] { donorId, 4.6666 }));
+
+        ResponseEntity<List<Food>> response = foodController.getAllActiveFood(null, null, null);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("Maya Lin", response.getBody().get(0).getDonorName());
+        assertEquals(4.7, response.getBody().get(0).getDonorRating());
+        assertEquals("Sacramento, CA 95819", response.getBody().get(0).getAddress());
+    }
+
     // ==========================================
     // GET /api/food/{id} (Fetch single listing)
     // ==========================================

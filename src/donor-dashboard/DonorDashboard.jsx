@@ -21,6 +21,7 @@ function DonorDashboard() {
   const [listings, setListings] = useState([]);
   const [loadError, setLoadError] = useState("");
   const [filter, setFilter] = useState("all");
+  const [searchText, setSearchText] = useState("");
 
   const [activeCoordinationFood, setActiveCoordinationFood] = useState(null);
   const [activeCoordinationFoodId, setActiveCoordinationFoodId] = useState(null);
@@ -33,9 +34,17 @@ function DonorDashboard() {
   }, []);
 
   const visibleListings = listings.filter((item) => {
-    if (filter === "all") return true;
-    const s = (item.status || "").toLowerCase();
-    return s === filter.toLowerCase();
+    const matchesStatus =
+      filter === "all" || (item.status || "").toLowerCase() === filter.toLowerCase();
+
+    const query = searchText.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      [item.foodItem, item.recipientName, item.tags].some((text) =>
+        (text || "").toLowerCase().includes(query)
+      );
+
+    return matchesStatus && matchesSearch;
   });
 
   const handleSelectNotification = (notification) => {
@@ -83,50 +92,78 @@ function DonorDashboard() {
           ))}
         </div>
 
+        <div className="donor-search-row">
+          <input
+            type="search"
+            className="donor-listing-search"
+            placeholder="Search listings or recipients..."
+            aria-label="Search your listings"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+        </div>
+
         <div className="donor-content-row">
           {visibleListings.length === 0 ? (
             <p style={{ margin: "20px 0", color: "#666" }}>
               No {filter === "all" ? "" : filter} listings found.
             </p>
           ) : (
-            visibleListings.map((item) => (
-              <div
-                key={item.id}
-                className="donor-food-card"
-                onClick={() => {
-                  setActiveCoordinationFood(item);
-                  setActiveCoordinationFoodId(null);
-                }}
-                style={{ cursor: "pointer" }}
-                title="Click to manage listing and pickup"
-              >
-                <div
-                  className="donor-food-image"
-                  style={
-                    item.photos?.length
-                      ? {
-                          backgroundImage: `url(${item.photos[0]})`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }
-                      : undefined
-                  }
+            visibleListings.map((item) => {
+              const hasRecipient = item.recipientName && item.recipientName !== "Unclaimed";
+              const ratingLabel = item.reviewRating != null ? `${item.reviewRating}/5` : "—";
+              return (
+                <article
+                  key={item.id}
+                  className="donor-food-card"
+                  onClick={() => {
+                    setActiveCoordinationFood(item);
+                    setActiveCoordinationFoodId(null);
+                  }}
+                  style={{ cursor: "pointer" }}
+                  title="Click to manage listing and pickup"
                 >
-                  <span className="category-tag">{item.tags?.split(",")[0]}</span>
-                </div>
-
-                <div className="donor-food-info">
-                  <div>
-                    <p className="food-title">{item.foodItem}</p>
-                    <p className="pickup-time">{formatPickup(item)}</p>
+                  <div
+                    className="donor-food-image"
+                    style={
+                      item.photos?.length
+                        ? {
+                            backgroundImage: `url(${item.photos[0]})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }
+                        : undefined
+                    }
+                  >
+                    <span className="category-tag">
+                      {item.tags?.split(",")[0] || "Uncategorized"}
+                    </span>
                   </div>
 
-                  <span className={`status-pill status-${(item.status || "active").toLowerCase()}`}>
-                    {item.status || "ACTIVE"}
-                  </span>
-                </div>
-              </div>
-            ))
+                  <div className="donor-food-info">
+                    <div className="donor-food-details">
+                      <p className="food-title">
+                        <strong>{item.foodItem}</strong>
+                      </p>
+                      <p className="pickup-time">{formatPickup(item)}</p>
+                      <p className="donor-recipient-meta">
+                        {hasRecipient ? `Recipient: ${item.recipientName}` : "Unclaimed"}
+                      </p>
+                    </div>
+
+                    <div className="donor-card-badges">
+                      <span className={`status-pill status-${(item.status || "active").toLowerCase()}`}>
+                        {item.status || "ACTIVE"}
+                      </span>
+                      <div className="rating" title={item.reviewComment || "Recipient review rating"}>
+                        <span>★</span>
+                        {ratingLabel}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
           )}
 
           <button

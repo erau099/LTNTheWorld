@@ -252,6 +252,21 @@ function PickupCoordinationModal({ food, foodId, onClose, onStatusUpdated, onLis
                   <span className="pickup-detail-label">Categories:</span>
                   <span className="pickup-detail-value">{listing.tags || "General"}</span>
                 </div>
+                {listing.recipientName && (
+                  <div className="pickup-detail-row">
+                    <span className="pickup-detail-label">Recipient:</span>
+                    <span className="pickup-detail-value">{listing.recipientName}</span>
+                  </div>
+                )}
+                {listing.reviewRating != null && (
+                  <div className="pickup-detail-row">
+                    <span className="pickup-detail-label">Review:</span>
+                    <span className="pickup-detail-value">
+                      ★ {listing.reviewRating}/5
+                      {listing.reviewComment ? ` — "${listing.reviewComment}"` : ""}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}

@@ -4,12 +4,20 @@ import './AboutUs.css';
 import { useAuth } from './context/AuthContext';
 
 // Set to true to show the Archive menu, or false to hide/disable it
-const SHOW_ARCHIVE = true;
+const SHOW_ARCHIVE = false;
 
 function About() {
   const { user, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
+
+  const userRole = String(user?.role || '').toLowerCase();
+  const dashboardPath =
+    userRole === 'admin'
+      ? '/admin-dashboard'
+      : userRole === 'recipient'
+      ? '/recipient-dashboard'
+      : '/donor-dashboard';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -77,7 +85,8 @@ function About() {
           {/* Auth Controls */}
           {user ? (
             <>
-              <span className="user_greeting" style={{ color: 'white', marginRight: '10px' }}>
+              <Link to={dashboardPath}><button className="headerbtn">Dashboard</button></Link>
+              <span className="user_greeting" style={{ color: '#1a3a1f', fontWeight: 600, marginRight: '10px' }}>
                 Hi, {user.name}
               </span>
               <button className="loginbtn" onClick={logout}>Logout</button>

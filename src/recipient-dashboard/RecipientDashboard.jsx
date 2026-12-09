@@ -54,12 +54,16 @@ function RecipientDashboard() {
 			const pickupDate = item.pickupTime
 				? item.pickupTime.replace("T", " ").slice(0, 16)
 				: "Not specified";
+			const donorName = item.donorName || item.donor || "Community Donor";
+			const rating = item.donorRating != null
+				? Number(item.donorRating).toFixed(1)
+				: "New";
 			return {
 				id: item.id,
 				food: item.foodItem || "Untitled food",
-				donor: "Donor name unavailable",
+				donor: donorName,
 				pickup: `Pick up: ${pickupDate}`,
-				rating: "N/A",
+				rating,
 				category: item.tags || "Uncategorized",
 				allergies: typeof item.allergens === "string"
 					? item.allergens.split(",").map((value) => value.trim()).filter(Boolean)
@@ -79,8 +83,8 @@ function RecipientDashboard() {
 				let food;
 				if (useMockFood) {
 					food = [
-						{ id: 1, foodItem: "Donuts", description: "Assorted donuts", pickupTime: "2026-10-12T16:00:00", tags: "Fresh / Hot", allergens: "Milk, Wheat", status: "ACTIVE", formattedDistance: "1.2 miles away", approximateLocation: "Sacramento, CA" },
-						{ id: 2, foodItem: "Canned Tuna", description: "Unopened cans", pickupTime: "2026-10-12T17:00:00", tags: "Canned", allergens: "Fish", status: "UNAVAILABLE", formattedDistance: "3.5 miles away", approximateLocation: "Sacramento, CA" },
+						{ id: 1, foodItem: "Donuts", donorName: "Local Bakery", donorRating: 4.8, description: "Assorted donuts", pickupTime: "2026-10-12T16:00:00", tags: "Fresh / Hot", allergens: "Milk, Wheat", status: "ACTIVE", formattedDistance: "1.2 miles away", approximateLocation: "Sacramento, CA" },
+						{ id: 2, foodItem: "Canned Tuna", donorName: "Neighborhood Pantry", donorRating: 4.5, description: "Unopened cans", pickupTime: "2026-10-12T17:00:00", tags: "Canned", allergens: "Fish", status: "UNAVAILABLE", formattedDistance: "3.5 miles away", approximateLocation: "Sacramento, CA" },
 					];
 				} else {
 					const params = new URLSearchParams();
@@ -242,7 +246,7 @@ function RecipientDashboard() {
 		const query = searchText.trim().toLowerCase();
 		const matchesSearch =
 			!query ||
-			[item.food, item.description, item.category].some((text) =>
+			[item.food, item.description, item.category, item.donor].some((text) =>
 				(text || "").toLowerCase().includes(query)
 			);
 
